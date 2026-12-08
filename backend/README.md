@@ -1,77 +1,65 @@
-# Drishti Setu — AI Backend
+# Drishti Setu Backend
 
-AI-powered crowd monitoring and emergency response backend for the Pandharpur Wari pilgrimage.
+Python services for a crowd-monitoring and volunteer-coordination prototype. See the [project overview](../README.md) for the Flutter application and overall scope.
 
-## Quick Start
+## Responsibilities
 
-### 1. Create virtual environment & install dependencies
+- Detect people in a camera stream with YOLOv8.
+- Group detection centres into hotspots with DBSCAN.
+- Expose status, SOS and volunteer-assignment HTTP endpoints.
+- Store alerts and volunteer locations in memory for the demo.
 
-```bash
-cd backend
-python -m venv venv
-venv\Scripts\activate        # Windows
-# source venv/bin/activate   # macOS / Linux
-pip install -r requirements.txt
+## Setup
+
+From `backend/`, create and activate a Python virtual environment, then:
+
+```sh
+python -m pip install -r requirements.txt
+uvicorn main_api:app --reload --port 8000
 ```
 
-### 2. Run the camera worker (live crowd detection demo)
+Open `http://localhost:8000/docs`.
 
-```bash
+## Standalone camera demonstration
+
+In the same environment:
+
+```sh
 python camera_worker.py
 ```
 
-By default this opens webcam `0`. You can pass a video file path or RTSP URL:
+The default source is webcam 0. A video file, camera index or RTSP URL can be supplied as an argument. The detector loads `yolov8n.pt`, which may require an initial download. Press **q** to close the preview.
 
-```bash
-python camera_worker.py video.mp4
-python camera_worker.py rtsp://192.168.1.100:554/stream
-```
+## Important integration detail
 
-A window titled **"Drishti Setu - Live Crowd Monitor"** will appear showing:
-- Green bounding boxes around detected people
-- Red circles highlighting crowd hotspots
-- Live count overlay
+The camera worker updates a thread-safe `SharedStats` instance in its own process. The API imports `camera_worker.stats` but does not start `run_worker()`.
 
-Press `q` to quit.
+Starting the camera and API as separate commands creates separate memory spaces. That setup demonstrates the two components independently; it does **not** deliver live camera statistics to the API. A shared-process worker lifecycle or an explicit IPC/database/message transport is needed to connect them.
 
-### 3. Run the API server
+## Endpoints
 
-```bash
-uvicorn main_api:app --reload --host 0.0.0.0 --port 8000
-```
+| Method | Path | Purpose |
+| --- | --- | --- |
+| GET | `/status` | Counts from local camera stats and unresolved alerts |
+| GET | `/hotspots` | Hotspots from local camera stats |
+| POST | `/sos` | Record location, issue type and language |
+| GET | `/alerts/active` | Recent unresolved alerts within 30 minutes |
+| POST | `/volunteer/location` | Update a volunteer position |
+| GET | `/volunteers/active` | Volunteers updated within five minutes |
+| POST | `/volunteer/assign` | Associate a volunteer with an alert |
 
-Interactive docs available at http://localhost:8000/docs
+## Source guide
 
-### 4. Run both simultaneously
+| File | Responsibility |
+| --- | --- |
+| [main_api.py](main_api.py) | Routes, request models and in-memory records |
+| [camera_worker.py](camera_worker.py) | Capture loop, preview and shared statistics |
+| [detector.py](detector.py) | YOLO model loading and person detection |
+| [clustering.py](clustering.py) | DBSCAN hotspot computation |
+| [requirements.txt](requirements.txt) | Python dependencies |
 
-Open two terminals:
+## Development boundaries
 
-```bash
-# Terminal 1 — camera worker
-python camera_worker.py
+Records reset when the API process restarts. Authentication, durable storage and a completed camera-to-API integration are not implemented here. The wildcard CORS configuration is for development and needs review before deployment.
 
-# Terminal 2 — API server
-uvicorn main_api:app --reload --host 0.0.0.0 --port 8000
-```
-
-## API Endpoints
-
-| Method | Path | Description |
-|--------|------|-------------|
-| GET | `/status` | Total person count + active hotspot/alert count |
-| GET | `/hotspots` | List of active crowd hotspots |
-| POST | `/sos` | Create SOS alert (lat, lng, issue_type, language) |
-| GET | `/alerts/active` | All active alerts from last 30 minutes |
-| POST | `/volunteer/location` | Update volunteer GPS position |
-| GET | `/volunteers/active` | Volunteers with recent location updates |
-| POST | `/volunteer/assign` | Assign a volunteer to an alert |
-
-## Architecture
-
-```
-camera_worker.py  →  detector.py (YOLOv8)  →  clustering.py (DBSCAN)
-       ↓
-  SharedStats (thread-safe)
-       ↓
-main_api.py (FastAPI)  ←  Flutter mobile app
-```
+Next checks should cover request validation, alert expiry, volunteer assignment and worker lifecycle behaviour.
