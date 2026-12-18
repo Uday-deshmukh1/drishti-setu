@@ -18,18 +18,18 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# ---------------------------------------------------------------------------
-# In-memory stores
-# ---------------------------------------------------------------------------
+
+
+
 _alerts: list[dict] = []
 _volunteers: dict[str, dict] = {}
 _alerts_lock = threading.Lock()
 _volunteers_lock = threading.Lock()
 
 
-# ---------------------------------------------------------------------------
-# Request / response models
-# ---------------------------------------------------------------------------
+
+
+
 class SOSRequest(BaseModel):
     lat: float
     lng: float
@@ -49,9 +49,9 @@ class AssignRequest(BaseModel):
     volunteer_id: str
 
 
-# ---------------------------------------------------------------------------
-# Helper to import camera stats (lazy so API can run without camera)
-# ---------------------------------------------------------------------------
+
+
+
 def _get_camera_stats():
     try:
         from camera_worker import stats
@@ -60,9 +60,9 @@ def _get_camera_stats():
         return {"total_count": 0, "hotspots": [], "frame_count": 0}
 
 
-# ---------------------------------------------------------------------------
-# Endpoints
-# ---------------------------------------------------------------------------
+
+
+
 @app.get("/status")
 def get_status():
     cam = _get_camera_stats()

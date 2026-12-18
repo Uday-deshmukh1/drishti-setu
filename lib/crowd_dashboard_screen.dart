@@ -25,17 +25,17 @@ class _CrowdDashboardScreenState extends State<CrowdDashboardScreen> {
   List<dynamic> _volunteers = [];
   final MapController _mapCtrl = MapController();
 
-  // Crowd trend history for analytics
+
   final List<FlSpot> _countHistory = [];
   int _historyIndex = 0;
 
-  // Volunteer location sharing
+
   bool _sharingLocation = false;
   Timer? _shareTimer;
   String _volunteerId = '';
   String _volunteerName = '';
 
-  // Thresholds
+
   static const int _greenMax = 50;
   static const int _yellowMax = 150;
 
@@ -82,7 +82,7 @@ class _CrowdDashboardScreenState extends State<CrowdDashboardScreen> {
     } catch (_) {}
   }
 
-  // ── Volunteer location sharing ──────────────────────────────────────
+
   void _toggleSharing(bool value) async {
     if (value) {
       if (_volunteerName.isEmpty) {
@@ -196,7 +196,7 @@ class _CrowdDashboardScreenState extends State<CrowdDashboardScreen> {
     return R * 2 * atan2(sqrt(a), sqrt(1 - a));
   }
 
-  // ── Build ───────────────────────────────────────────────────────────
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -265,7 +265,7 @@ class _CrowdDashboardScreenState extends State<CrowdDashboardScreen> {
     );
   }
 
-  // ── Stats row ──────────────────────────────────────────────────────
+
   Widget _buildStatsRow() {
     return Container(
       color: const Color(0xFF37474F),
@@ -327,7 +327,7 @@ class _CrowdDashboardScreenState extends State<CrowdDashboardScreen> {
     );
   }
 
-  // ── Map ─────────────────────────────────────────────────────────────
+
   Widget _buildMap() {
     return FlutterMap(
       mapController: _mapCtrl,
@@ -391,7 +391,7 @@ class _CrowdDashboardScreenState extends State<CrowdDashboardScreen> {
     }).toList();
   }
 
-  // ── Alerts ──────────────────────────────────────────────────────────
+
   Widget _buildAlertsList() {
     if (_alerts.isEmpty) {
       return const Center(
@@ -501,7 +501,7 @@ class _CrowdDashboardScreenState extends State<CrowdDashboardScreen> {
     );
   }
 
-  // ── Analytics tab ──────────────────────────────────────────────────
+
   Widget _buildAnalytics() {
     if (_countHistory.length < 2) {
       return const Center(child: Text('Collecting data...'));
@@ -547,7 +547,7 @@ class _CrowdDashboardScreenState extends State<CrowdDashboardScreen> {
     );
   }
 
-  // ── Location tab ──────────────────────────────────────────────────
+
   Widget _buildLocationTab() {
     return Padding(
       padding: const EdgeInsets.all(16),

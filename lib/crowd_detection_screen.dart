@@ -191,7 +191,7 @@ class _CrowdDetectionScreenState extends State<CrowdDetectionScreen> {
                           previewSize: _camCtrl!.value.previewSize!,
                         ),
                       ),
-                    // ── Stats overlay ──────────────────────────────
+
                     Positioned(
                       top: 12,
                       left: 12,
@@ -212,7 +212,7 @@ class _CrowdDetectionScreenState extends State<CrowdDetectionScreen> {
                         ),
                       ),
                     ),
-                    // ── Hotspot warning ────────────────────────────
+
                     if (_hotspots.isNotEmpty)
                       Positioned(
                         bottom: 16,
@@ -241,7 +241,7 @@ class _CrowdDetectionScreenState extends State<CrowdDetectionScreen> {
                           ),
                         ),
                       ),
-                    // ── Web notice ─────────────────────────────────
+
                     if (!_modelAvailable)
                       Positioned(
                         bottom: 16,
