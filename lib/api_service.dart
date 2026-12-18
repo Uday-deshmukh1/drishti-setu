@@ -2,11 +2,11 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 class ApiService {
-  // For Android emulator, 10.0.2.2 maps to host localhost.
-  // For physical device, replace with your电脑的 IP address.
+
+
   static const String baseUrl = 'http://10.0.2.2:8000';
 
-  // ── Status & Hotspots ──────────────────────────────────────────────
+
   static Future<Map<String, dynamic>> getStatus() async {
     final res = await http.get(Uri.parse('$baseUrl/status'));
     return jsonDecode(res.body);
@@ -17,7 +17,7 @@ class ApiService {
     return (jsonDecode(res.body)['hotspots'] as List);
   }
 
-  // ── SOS ────────────────────────────────────────────────────────────
+
   static Future<Map<String, dynamic>> sendSOS({
     required double lat,
     required double lng,
@@ -37,13 +37,13 @@ class ApiService {
     return jsonDecode(res.body);
   }
 
-  // ── Alerts ─────────────────────────────────────────────────────────
+
   static Future<List<dynamic>> getActiveAlerts() async {
     final res = await http.get(Uri.parse('$baseUrl/alerts/active'));
     return (jsonDecode(res.body)['alerts'] as List);
   }
 
-  // ── Volunteer Location ─────────────────────────────────────────────
+
   static Future<void> updateVolunteerLocation({
     required String volunteerId,
     required double lat,
@@ -67,7 +67,7 @@ class ApiService {
     return (jsonDecode(res.body)['volunteers'] as List);
   }
 
-  // ── Assign Volunteer ───────────────────────────────────────────────
+
   static Future<void> assignVolunteer({
     required String alertId,
     required String volunteerId,

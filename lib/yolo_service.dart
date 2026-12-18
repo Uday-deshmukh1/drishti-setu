@@ -23,8 +23,8 @@ class YoloService {
   String? get loadError => _loadError;
 
   Future<void> loadModel() async {
-    // YOLO inference via tflite_flutter only works on Android/iOS (native FFI).
-    // On web/desktop, the camera preview still works but detection is disabled.
+
+
     _isLoaded = false;
     _loadError =
         'YOLO detection requires Android or iOS.\n\n'
